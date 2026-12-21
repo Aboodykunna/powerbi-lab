@@ -43,3 +43,38 @@ CALCULATE(
     [Leads],
     USERELATIONSHIP('Date'[Date], Leads[LatestSignupDate])
 )
+
+-- =====================================================
+-- Part B: Meta Ads (table: Ads), joined via Date and Source
+-- =====================================================
+
+-- Base measures
+Spend = SUM(Ads[Spend])
+
+Impressions = SUM(Ads[Impressions])
+
+Clicks = SUM(Ads[Clicks])
+
+Meta Leads = SUM(Ads[MetaLeads])
+
+-- Ratios: always sum the parts first, then divide
+CPC = DIVIDE([Spend], [Clicks])
+
+CTR = DIVIDE([Clicks], [Impressions])
+
+CPM = DIVIDE([Spend], [Impressions]) * 1000
+
+-- Cross-fact: Ads spend / CRM leads (works because both facts share Date and Source)
+CPL (CRM) = DIVIDE([Spend], [Leads])
+
+-- Platform-reported view for comparison
+CPL (Meta) = DIVIDE([Spend], [Meta Leads])
+
+-- Share of total spend: denominator ignores Source filters
+Spend Share % = DIVIDE([Spend], CALCULATE([Spend], REMOVEFILTERS(Source)))
+
+-- Leads Meta claims minus leads the CRM credits to that source
+Attribution Gap = [Meta Leads] - [Leads]
+
+-- Kept on purpose: the common mistake (averaging row-level ratios)
+CTR (Wrong: Avg of Rows) = AVERAGE(Ads[CTR_Meta]) / 100
